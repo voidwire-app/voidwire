@@ -171,6 +171,10 @@ dependencies {
     // Robolectric (MIT) runs ShareActivity on the JVM for the QA M1 High tests.
     // Test-only: never in the APK (not on releaseRuntimeClasspath).
     testImplementation("org.robolectric:robolectric:4.14.1")
+    // Compose UI test on the JVM (Robolectric): HomeSendRotationTest.
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("net.java.dev.jna:jna:5.15.0")
     // On-device smoke test (C1). Test APK only; never in the app APK.
     androidTestImplementation("androidx.test:runner:1.6.2")

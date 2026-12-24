@@ -62,6 +62,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Surface
@@ -69,7 +70,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -234,6 +234,14 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        // Rotation recreates the screen; the running file send and its
+        // progress card carry over (HomeFileSend). Any other destroy ends it,
+        // as leaving the composition used to.
+        if (!isChangingConfigurations) HomeFileSend.screenGone()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         VoidwireReceiveService.setMainActivityVisible(false)
         if (DebugSeams.phone() == null) {
@@ -371,10 +379,25 @@ private fun HomeScreen(phone: PhoneInterface, onPair: () -> Unit, onSettings: ()
     var confirmForget by remember { mutableStateOf<PcInfo?>(null) }
     // M4.3: unpairing asks for the screen lock first (none set: no prompt).
     val lockGate = rememberLockGate()
-    var sendingFile by remember { mutableStateOf<Pair<StagedShareFile, ShareTarget>?>(null) }
-    var sendingJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var pendingRelayPrompt by remember { mutableStateOf<Triple<StagedShareFile, ShareTarget, String>?>(null) }
+    // The file send lives outside the composition (HomeFileSend), so rotating
+    // the phone, which recreates the activity, keeps the progress card and Cancel.
+    val sendingFile by HomeFileSend.active.collectAsState()
+    val pendingRelayPrompt by HomeFileSend.relayPrompt.collectAsState()
+    val sendNotice by HomeFileSend.notice.collectAsState()
     var errorDialog by remember { mutableStateOf<PhoneErrors.ErrorDialogInfo?>(null) }
+    UiEffect(sendNotice) {
+        when (val n = sendNotice) {
+            is HomeFileSend.Notice.Snackbar -> {
+                HomeFileSend.noticeShown()
+                snack.showSnackbar(n.message)
+            }
+            is HomeFileSend.Notice.Error -> {
+                HomeFileSend.noticeShown()
+                errorDialog = n.dialog
+            }
+            null -> {}
+        }
+    }
     var incomingSnapshot by remember {
         mutableStateOf(
             runCatching { phone.pollIncoming() }.getOrElse {
@@ -438,61 +461,11 @@ private fun HomeScreen(phone: PhoneInterface, onPair: () -> Unit, onSettings: ()
             }
         }
     }
-    DisposableEffect(Unit) {
-        onDispose {
-            pendingRelayPrompt?.first?.filePath?.let { FileShareStaging.cleanup(it) }
-            sendingFile?.first?.filePath?.let { FileShareStaging.cleanup(it) }
-        }
-    }
     // SPEC 3.2 NO HISTORY rule: any history-type opt-in on -> HISTORY ON.
     val keepsHistory = remember { History.anyOn(context) || phone.connectionStatsEnabled() }
 
     fun executeHomeFileSend(staged: StagedShareFile, target: ShareTarget, relayDecision: String?) {
-        sendingFile = staged to target
-        sendingJob = scope.launch {
-            try {
-                val r = withContext(Dispatchers.IO) {
-                    Core.withMulticast(context) {
-                        phone.sendFileNamed(target.id, staged.filePath, staged.displayName, staged.mime, relayDecision)
-                    }
-                }
-                FileShareStaging.cleanup(staged.filePath)
-                sendingFile = null
-                sendingJob = null
-                val via = SendText.via(if (r.relayed) "relay" else "direct", r.relayHost)
-                snack.showSnackbar("$via: ${r.filename} to ${target.name}.")
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                FileShareStaging.cleanup(staged.filePath)
-                sendingFile = null
-                sendingJob = null
-            } catch (e: uniffi.voidwire_core.PhoneException.Other) {
-                sendingFile = null
-                sendingJob = null
-                if (e.detail.contains("relay_prompt_required")) {
-                    val sizeLabel = FileShareStaging.formatSize(staged.sizeBytes)
-                    val largeWarn = if (staged.sizeBytes > 25L * 1024L * 1024L) {
-                        " Large file ($sizeLabel) — sending over the relay may use mobile data."
-                    } else {
-                        ""
-                    }
-                    pendingRelayPrompt = Triple(
-                        staged,
-                        target,
-                        "Not on the same network — send $sizeLabel via relay?$largeWarn",
-                    )
-                } else {
-                    FileShareStaging.cleanup(staged.filePath)
-                    val neverRelay = runCatching { phone.neverSendFilesOverRelay() }.getOrDefault(false)
-                    errorDialog = PhoneErrors.dialogForPc(e, target.name, neverRelay)
-                }
-            } catch (e: Exception) {
-                FileShareStaging.cleanup(staged.filePath)
-                sendingFile = null
-                sendingJob = null
-                val neverRelay = runCatching { phone.neverSendFilesOverRelay() }.getOrDefault(false)
-                errorDialog = PhoneErrors.dialogForPc(e, target.name, neverRelay)
-            }
-        }
+        HomeFileSend.start(context, phone, staged, target, relayDecision)
     }
 
     val pickDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -782,7 +755,7 @@ private fun HomeScreen(phone: PhoneInterface, onPair: () -> Unit, onSettings: ()
                                 reachable = checked[pc.id],
                                 busy = pc.id in checking,
                                 sendingClipboard = sendingClipboardTargetId == pc.id,
-                                sendingFile = sendingFile?.second?.id == pc.id,
+                                sendingFile = sendingFile?.target?.id == pc.id,
                                 actionsEnabled = sendingClipboardTargetId == null && sendingFile == null,
                                 onSendClipboard = {
                                     val target = ShareTarget(pc.id, pc.name)
@@ -896,19 +869,7 @@ private fun HomeScreen(phone: PhoneInterface, onPair: () -> Unit, onSettings: ()
                                     )
                                 }
                                 TextButton(
-                                    onClick = {
-                                        sendingJob?.cancel()
-                                        sendingJob = null
-                                        sendingFile = null
-                                        scope.launch {
-                                            runCatching {
-                                                withContext(Dispatchers.IO) {
-                                                    phone.sendFileNamed(target.id, staged.filePath, staged.displayName, staged.mime, "cancel")
-                                                }
-                                            }
-                                            FileShareStaging.cleanup(staged.filePath)
-                                        }
-                                    },
+                                    onClick = { HomeFileSend.cancel(phone) },
                                     modifier = Modifier.testTag("cancel_home_file_btn"),
                                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                 ) { Text("Cancel") }
@@ -954,42 +915,19 @@ private fun HomeScreen(phone: PhoneInterface, onPair: () -> Unit, onSettings: ()
     }
     pendingRelayPrompt?.let { (staged, target, promptText) ->
         AlertDialog(
-            onDismissRequest = {
-                pendingRelayPrompt = null
-                scope.launch {
-                    runCatching {
-                        withContext(Dispatchers.IO) {
-                            phone.sendFileNamed(target.id, staged.filePath, staged.displayName, staged.mime, "cancel")
-                        }
-                    }
-                    FileShareStaging.cleanup(staged.filePath)
-                }
-            },
+            onDismissRequest = { HomeFileSend.answerRelayPrompt(context, phone, sendViaRelay = false) },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(promptText) },
             text = { Text("${staged.displayName} (${FileShareStaging.formatSize(staged.sizeBytes)}) → ${target.name}") },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        pendingRelayPrompt = null
-                        executeHomeFileSend(staged, target, relayDecision = "send_via_relay")
-                    },
+                    onClick = { HomeFileSend.answerRelayPrompt(context, phone, sendViaRelay = true) },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                 ) { Text("Send via relay") }
             },
             dismissButton = {
                 TextButton(
-                    onClick = {
-                        pendingRelayPrompt = null
-                        scope.launch {
-                            runCatching {
-                                withContext(Dispatchers.IO) {
-                                    phone.sendFileNamed(target.id, staged.filePath, staged.displayName, staged.mime, "cancel")
-                                }
-                            }
-                            FileShareStaging.cleanup(staged.filePath)
-                        }
-                    },
+                    onClick = { HomeFileSend.answerRelayPrompt(context, phone, sendViaRelay = false) },
                     colors = mutedTextButton(),
                 ) { Text("Cancel") }
             },
