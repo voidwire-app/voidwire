@@ -279,7 +279,9 @@ jobs:
           name: desktop-${{ runner.os }}
           path: |
             target/release/bundle/**/*.deb
-            target/release/bundle/**/*.AppImage
+            # Not recursive: newer tauri-cli keeps its linuxdeploy helpers in
+            # bundle/appimage/tools/, and those are not release files.
+            target/release/bundle/appimage/*.AppImage
             target/release/bundle/**/*-setup.exe
             target/release/bundle/macos-dist/*.dmg
             target/release/bundle/macos-dist/*.app.tar.gz
