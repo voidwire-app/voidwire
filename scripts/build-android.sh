@@ -82,7 +82,23 @@ fi
 # instrumented tests compiled (not run: no emulator here), so a broken
 # androidTest source fails ci instead of the first android-qa build.
 cd android
-./gradlew --no-daemon -q assembleRelease testDebugUnitTest compileDebugAndroidTestKotlin
+# Maven Central sometimes answers 429 (Too Many Requests) for the Robolectric
+# android-all jars (CI, Dec 24). Retry only that kind of download failure;
+# any build or test failure still fails at once.
+glog=$(mktemp)
+for attempt in 1 2 3 4; do
+  if ./gradlew --no-daemon -q assembleRelease testDebugUnitTest compileDebugAndroidTestKotlin 2>&1 | tee "$glog"; then
+    break
+  fi
+  if [ "$attempt" -lt 4 ] && grep -qE 'Could not (download|GET|resolve)|Received status code (429|5[0-9][0-9])' "$glog"; then
+    echo "build-android: dependency download failed (attempt $attempt), retrying in $((attempt * 20)) s" >&2
+    sleep $((attempt * 20))
+    continue
+  fi
+  rm -f "$glog"
+  exit 1
+done
+rm -f "$glog"
 cd ..
 apk=android/app/build/outputs/apk/release/app-release.apk
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | head -3

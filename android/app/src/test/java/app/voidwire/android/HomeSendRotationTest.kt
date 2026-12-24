@@ -31,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
@@ -56,6 +57,7 @@ class HomeSendRotationTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    private var startQualifiers: String? = null
     private val release = CountDownLatch(1)
     private val calls = CopyOnWriteArrayList<String?>()
 
@@ -98,6 +100,7 @@ class HomeSendRotationTest {
 
     @Before
     fun setUp() {
+        startQualifiers = RuntimeEnvironment.getQualifiers()
         DebugSeams.fakePhone = phone
         HomeFileSend.screenGone()
     }
@@ -105,6 +108,9 @@ class HomeSendRotationTest {
     @After
     fun tearDown() {
         release.countDown()
+        // The rotation's configuration change otherwise stays in effect for
+        // later test classes in the same JVM (ShareActivityTest taps missed).
+        startQualifiers?.let { RuntimeEnvironment.setQualifiers(it) }
         HomeFileSend.screenGone()
         DebugSeams.fakePhone = null
     }
