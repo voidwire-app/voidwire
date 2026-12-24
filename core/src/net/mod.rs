@@ -461,6 +461,31 @@ pub fn pair_v2_for_tests(
     Ok(id)
 }
 
+/// Test harness (S39): the peer LAN addresses saved in `state`'s settings
+/// file (loopback included: tests run on one host).
+#[cfg(feature = "test-util")]
+pub fn saved_peer_lan_for_tests(
+    state: &dyn state::StateStore,
+) -> std::collections::BTreeMap<crate::ids::DeviceId, Vec<std::net::SocketAddr>> {
+    settings::load(state)
+        .and_then(|s| {
+            s.get(settings::PEER_LAN)
+                .map(|b| lan_addrs::decode(b, true))
+        })
+        .unwrap_or_default()
+}
+
+/// Test harness (M4.3): the inputs of a v2 pairing's inbox key derivation.
+#[cfg(feature = "test-util")]
+#[derive(Clone)]
+pub struct PairingInboxInputs {
+    pub pairing_id: crate::ids::GroupId,
+    pub epoch: u64,
+    pub my_rx: crate::keys::ReceivePublicKey,
+    pub peer_rx: crate::keys::ReceivePublicKey,
+    pub gs_e: crate::mailbox::EpochSecret,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -485,29 +510,4 @@ mod tests {
         assert!(!cfg.captive_portal_check);
         assert!(cfg.https_probes);
     }
-}
-
-/// Test harness (S39): the peer LAN addresses saved in `state`'s settings
-/// file (loopback included: tests run on one host).
-#[cfg(feature = "test-util")]
-pub fn saved_peer_lan_for_tests(
-    state: &dyn state::StateStore,
-) -> std::collections::BTreeMap<crate::ids::DeviceId, Vec<std::net::SocketAddr>> {
-    settings::load(state)
-        .and_then(|s| {
-            s.get(settings::PEER_LAN)
-                .map(|b| lan_addrs::decode(b, true))
-        })
-        .unwrap_or_default()
-}
-
-/// Test harness (M4.3): the inputs of a v2 pairing's inbox key derivation.
-#[cfg(feature = "test-util")]
-#[derive(Clone)]
-pub struct PairingInboxInputs {
-    pub pairing_id: crate::ids::GroupId,
-    pub epoch: u64,
-    pub my_rx: crate::keys::ReceivePublicKey,
-    pub peer_rx: crate::keys::ReceivePublicKey,
-    pub gs_e: crate::mailbox::EpochSecret,
 }

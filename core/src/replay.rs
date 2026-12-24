@@ -581,6 +581,17 @@ impl SeenIdStore for FileSeenIdStore {
     }
 }
 
+/// The replay store of a link whose file could not be opened (`B13`): every
+/// message is refused (`PersistFailed`), never accepted memory-only.
+#[derive(Debug, Default)]
+pub struct UnopenableStore;
+
+impl SeenIdStore for UnopenableStore {
+    fn persist(&mut self, _key: &SeenKey, _forget_after: UnixMillis) -> std::io::Result<()> {
+        Err(std::io::Error::other("replay file could not be opened"))
+    }
+}
+
 #[cfg(test)]
 mod file_store_tests {
     use super::*;
@@ -927,16 +938,5 @@ mod file_store_tests {
         assert!(len < (FILE_MAGIC.len() + 3000 * RECORD), "compacted: {len}");
         assert!(s.live_len() <= 2 * (REPLAY_RETENTION_MS as usize / 10_000) + 1024);
         std::fs::remove_dir_all(dir).unwrap();
-    }
-}
-
-/// The replay store of a link whose file could not be opened (`B13`): every
-/// message is refused (`PersistFailed`), never accepted memory-only.
-#[derive(Debug, Default)]
-pub struct UnopenableStore;
-
-impl SeenIdStore for UnopenableStore {
-    fn persist(&mut self, _key: &SeenKey, _forget_after: UnixMillis) -> std::io::Result<()> {
-        Err(std::io::Error::other("replay file could not be opened"))
     }
 }
