@@ -78,7 +78,7 @@ jobs:
           packages: platform-tools
       - name: NDK
         run: sdkmanager "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
-      - uses: taiki-e/install-action@v2.87.27
+      - uses: taiki-e/install-action@v2.91.7
         with:
           tool: cargo-ndk,cargo-about
       - name: Host packages (Tauri deps, Xvfb, QR decode, splash luma, fake notifications)

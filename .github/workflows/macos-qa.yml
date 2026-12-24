@@ -48,7 +48,7 @@ jobs:
           cargo test -p voidwire-os-theme -- --ignored
       - name: x86_64 type-check (desktop, os-theme, core)
         run: cargo check --target x86_64-apple-darwin -p voidwire-desktop -p voidwire-os-theme -p voidwire-core --all-targets
-      - uses: taiki-e/install-action@v2.87.27
+      - uses: taiki-e/install-action@v2.91.7
         with:
           tool: tauri-cli@2,cargo-about
       - name: Universal app (ad-hoc signed)

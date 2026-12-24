@@ -240,7 +240,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libgtk-3-dev patchelf
-      - uses: taiki-e/install-action@v2.87.27
+      - uses: taiki-e/install-action@v2.91.7
         with:
           tool: tauri-cli@2,cargo-about
       - name: Build (release profile; HPKE landed in M1)
@@ -311,7 +311,7 @@ jobs:
           packages: platform-tools
       - name: NDK
         run: sdkmanager "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
-      - uses: taiki-e/install-action@v2.87.27
+      - uses: taiki-e/install-action@v2.91.7
         with:
           tool: cargo-ndk,cargo-about
       # Includes the Android license gate (D12, scripts/check-android-licenses.py)

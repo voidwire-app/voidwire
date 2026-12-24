@@ -48,7 +48,7 @@ jobs:
         with:
           toolchain: stable
       - uses: Swatinem/rust-cache@v2.9.2
-      - uses: taiki-e/install-action@v2.87.27
+      - uses: taiki-e/install-action@v2.91.7
         with:
           tool: tauri-cli@2,cargo-about
       - name: Build (release, shipping flags, NSIS only)
