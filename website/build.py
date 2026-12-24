@@ -67,6 +67,7 @@ LINK_ALLOW = [
     re.compile(r"^https://github\.com/voidwire-app/voidwire(/.*)?$"),
     re.compile(r"^https://www\.cloudflare\.com/privacypolicy/$"),
     re.compile(r"^https://microsoftedge\.microsoft\.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh$"),
+    re.compile(r"^https://addons\.mozilla\.org/addon/voidwire/$"),
 ]
 ALLOWED_EMAILS = {"security@voidwire.app", "sales@voidwire.app"}
 # Personal details must never ship. The generic patterns live here; the

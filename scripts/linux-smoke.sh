@@ -69,10 +69,10 @@ for d in .config/google-chrome/NativeMessagingHosts .config/chromium/NativeMessa
   fi
   [ "$(stat -c %a "$f" 2>/dev/null)" = 600 ] || bad "manifest $d not 0600"
   case "$d" in .mozilla/*) continue ;; esac
-  # Dev (unpacked) and Edge Add-ons IDs (CHROMIUM_EXTENSION_IDS).
+  # Dev (unpacked), Edge Add-ons and Chrome Web Store IDs (CHROMIUM_EXTENSION_IDS).
   if python3 -c 'import json,sys; o=json.load(open(sys.argv[1]))["allowed_origins"]; sys.exit(not all(f"chrome-extension://{i}/" in o for i in sys.argv[2:]))' \
-       "$f" mknbkjlaloblibdffcebiegchmcbmpbm gdcjokipaeghnjfcbnjeofbealnkdgbh; then
-    ok "manifest $d allows the dev and Edge Add-ons extensions"
+       "$f" mknbkjlaloblibdffcebiegchmcbmpbm gdcjokipaeghnjfcbnjeofbealnkdgbh ipbhiemjghkbmdgpfceiolcglclbgcne; then
+    ok "manifest $d allows the dev, Edge Add-ons and Chrome Web Store extensions"
   else
     bad "manifest $d allowed_origins"
   fi

@@ -402,10 +402,10 @@ download = f'''    <section class="page-head" aria-labelledby="dl-title">
           <article class="card platform vw-cut vw-cut-frame" id="extension" data-name="the browser extension" aria-labelledby="ext-h">
             <div class="platform-head"><div><h3 id="ext-h">Browser extension</h3><p class="req">Chrome, Edge, Brave · Firefox</p></div></div>
             <p>Send the current tab, a link, selected text or your clipboard to your phone. It talks only to the Voidwire app on the same PC, so install that first.</p>
-            <p><a class="ext" href="https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh">Get it for Edge</a> from Microsoft Edge Add-ons.</p>
+            <p><a class="ext" href="https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh">Get it for Edge</a> from Microsoft Edge Add-ons, or <a class="ext" href="https://addons.mozilla.org/addon/voidwire/">get it for Firefox</a> from Firefox Add-ons.</p>
             {artifact("crx", "the Chromium extension")}
             {artifact("xpi", "the Firefox extension")}
-            <p class="small muted">It isn't in the Chrome Web Store or Firefox Add-ons yet. Chrome, Brave and other Chromium browsers: unzip, open the extensions page, turn on Developer mode, <strong>Load unpacked</strong>. Firefox: load it as a temporary add-on; it is removed when Firefox restarts.</p>
+            <p class="small muted">It isn't in the Chrome Web Store yet. Chrome, Brave and other Chromium browsers: unzip, open the extensions page, turn on Developer mode, <strong>Load unpacked</strong>.</p>
           </article>
 
           <article class="card platform vw-cut vw-cut-frame" id="linux" data-name="Linux" aria-labelledby="lin-h">
@@ -712,7 +712,7 @@ faq_groups = [
  ]),
  ("Installing", [
   qa("Why does Windows say it protected my PC?", f"<p>SmartScreen can warn about apps that few people have downloaded. Check the checksum on the <a href=\"download.html#verify\">download page</a>, then choose <strong>More info → Run anyway</strong>. The installer isn't code-signed, which is why the warning names no publisher.</p>"),
-  qa("How do I install the browser extension?", f"<p>Download it from the <a href=\"download.html#extension\">download page</a> and load it as the page explains. On Edge, get it from <a class=\"ext\" href=\"https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh\">Microsoft Edge Add-ons</a>; it isn't in the Chrome Web Store or Firefox Add-ons yet. It needs the desktop app on the same PC.</p>"),
+  qa("How do I install the browser extension?", f"<p>Download it from the <a href=\"download.html#extension\">download page</a> and load it as the page explains. On Edge, get it from <a class=\"ext\" href=\"https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh\">Microsoft Edge Add-ons</a>, and on Firefox from <a class=\"ext\" href=\"https://addons.mozilla.org/addon/voidwire/\">Firefox Add-ons</a>. Chrome and Brave load it from the download; it isn't in the Chrome Web Store yet. It needs the desktop app on the same PC.</p>"),
   qa("Where are the release notes and older versions?", f"<p>On the <a class=\"ext\" href=\"{GH}/releases\">GitHub releases page</a>. The current release is {VER}.</p>"),
  ]),
 ]

@@ -1589,6 +1589,8 @@ pub const NATIVE_HOST_NAME: &str = "app.voidwire.native_host";
 pub const CHROMIUM_EXTENSION_ID: &str = "mknbkjlaloblibdffcebiegchmcbmpbm";
 /// The ID Microsoft Edge Add-ons gave the published extension.
 pub const EDGE_ADDONS_EXTENSION_ID: &str = "gdcjokipaeghnjfcbnjeofbealnkdgbh";
+/// The ID the Chrome Web Store gave the extension.
+pub const CHROME_WEB_STORE_EXTENSION_ID: &str = "ipbhiemjghkbmdgpfceiolcglclbgcne";
 /// Every Chromium extension ID allowed to start the native host. Each
 /// becomes a `chrome-extension://<id>/` entry in `allowed_origins` of the
 /// one Chromium host manifest that all Chromium browsers (Chrome, Edge,
@@ -1596,7 +1598,7 @@ pub const EDGE_ADDONS_EXTENSION_ID: &str = "gdcjokipaeghnjfcbnjeofbealnkdgbh";
 pub const CHROMIUM_EXTENSION_IDS: &[&str] = &[
     CHROMIUM_EXTENSION_ID,
     EDGE_ADDONS_EXTENSION_ID,
-    // Chrome Web Store ID: pending. Add it here as one more line.
+    CHROME_WEB_STORE_EXTENSION_ID,
 ];
 /// Deterministic Firefox add-on ID in `extension/manifest.firefox.json`.
 pub const FIREFOX_EXTENSION_ID: &str = "extension@voidwire.app";
@@ -2947,6 +2949,7 @@ mod tests {
         assert!(chromium.contains(NATIVE_HOST_NAME));
         assert!(chromium.contains(CHROMIUM_EXTENSION_ID));
         assert!(chromium.contains(EDGE_ADDONS_EXTENSION_ID));
+        assert!(chromium.contains(CHROME_WEB_STORE_EXTENSION_ID));
         assert!(chromium.contains(r"C:\\Program Files\\Voidwire\\voidwire.exe"));
         assert!(chromium.contains(r#""type": "stdio""#));
 
@@ -2962,6 +2965,7 @@ mod tests {
         // the desktop app.
         assert!(CHROMIUM_EXTENSION_IDS.contains(&"mknbkjlaloblibdffcebiegchmcbmpbm"));
         assert!(CHROMIUM_EXTENSION_IDS.contains(&"gdcjokipaeghnjfcbnjeofbealnkdgbh"));
+        assert!(CHROMIUM_EXTENSION_IDS.contains(&"ipbhiemjghkbmdgpfceiolcglclbgcne"));
         for (i, id) in CHROMIUM_EXTENSION_IDS.iter().enumerate() {
             // Chromium IDs are 32 letters a-p.
             assert_eq!(id.len(), 32, "{id}");

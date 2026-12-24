@@ -33,6 +33,7 @@ ok() { echo "macos-smoke: ok: $*"; }
 chromium_id=mknbkjlaloblibdffcebiegchmcbmpbm
 # Store IDs the Chromium manifests must also allow (CHROMIUM_EXTENSION_IDS).
 edge_id=gdcjokipaeghnjfcbnjeofbealnkdgbh
+chrome_id=ipbhiemjghkbmdgpfceiolcglclbgcne
 host=app.voidwire.native_host
 manifests=(
   "Google/Chrome/NativeMessagingHosts"
@@ -105,7 +106,7 @@ exe=$(exe_of "$app")
 for d in "${manifests[@]}"; do
   f="$home/Library/Application Support/$d/$host.json"
   [ -f "$f" ] || fail "missing manifest: $d"
-  python3 - "$f" "$exe" "$chromium_id" "$edge_id" <<'PY' || fail "manifest path or origins: $d"
+  python3 - "$f" "$exe" "$chromium_id" "$edge_id" "$chrome_id" <<'PY' || fail "manifest path or origins: $d"
 import json, sys
 m = json.load(open(sys.argv[1]))
 assert m["path"] == sys.argv[2], (m["path"], sys.argv[2])

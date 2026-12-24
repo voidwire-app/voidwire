@@ -34,7 +34,7 @@ Download from the [latest release](https://github.com/voidwire-app/voidwire/rele
 | Windows 10/11 (x64) | `Voidwire_<version>_x64-setup.exe` | Not code-signed, so SmartScreen may warn. Updates itself (signed updates). |
 | Android 8.0+ | `Voidwire_<version>_android.apk` | Not on Google Play or F-Droid. Updates itself (signed updates). |
 | Linux, x86_64 | `Voidwire_<version>_amd64.deb` (Ubuntu 22.04+, Debian 12+) or `Voidwire_<version>_amd64.AppImage` | AppImage updates itself (signed updates); the .deb opens the release page. |
-| Browser extension | `Voidwire_<version>_extension-chromium.zip`, `Voidwire_<version>_extension-firefox.zip` | Needs the desktop app on the same PC. Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh). Others: loaded unpacked / as a temporary add-on. |
+| Browser extension | `Voidwire_<version>_extension-chromium.zip`, `Voidwire_<version>_extension-firefox.zip` | Needs the desktop app on the same PC. Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh). Firefox: [Firefox Add-ons](https://addons.mozilla.org/addon/voidwire/). Chrome, Brave and others: loaded unpacked. |
 | macOS (beta), 13 Ventura or later, Apple silicon and Intel | `Voidwire_<version>_universal.dmg` | Beta, from the first release that has it. Not notarized by Apple: allow it once with **Open Anyway** (below). Menu bar app. "Update available" opens the release page. |
 | iOS | — | Not available. |
 
