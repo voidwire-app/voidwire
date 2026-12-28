@@ -29,7 +29,10 @@
 # (dispatch with an old tag) updates only its own :X.Y.Z.
 # Regression guard: before pushing, the job reads the commit of the current
 # :latest and refuses to push unless this build's commit contains it, so
-# :latest never moves back to older site text.
+# :latest never moves back to older site text. After an intentional history
+# rewrite, a manual workflow_dispatch may pass replace_revision equal to the
+# full commit SHA currently labeled on :latest to replace it; automatic runs
+# can never use that override.
 # Claims guard: build.py fails a stable build while any [VERIFY] claim or
 # internal note is left in website/src; the self-test step proves it.
 # Personal-detail check: the repository secret REPO_DENYLIST (comma-separated,
@@ -47,6 +50,10 @@ on:
     inputs:
       tag:
         description: "Release tag to build from (empty = latest stable)"
+        required: false
+        default: ""
+      replace_revision:
+        description: "Full SHA currently on :latest to allow replacing after a history rewrite (manual runs only)"
         required: false
         default: ""
   push:
@@ -153,6 +160,7 @@ jobs:
         if: ${{ steps.tags.outputs.push == 'true' && steps.tags.outputs.latest == 'true' }}
         env:
           SITE_SHA: ${{ steps.src.outputs.sha }}
+          REPLACE_REV: ${{ github.event_name == 'workflow_dispatch' && inputs.replace_revision || '' }}
         run: |
           # Fails closed: if :latest can't be read, nothing is pushed.
           prev=$(skopeo inspect --override-os linux --override-arch amd64 "docker://$IMAGE:latest" \
@@ -162,8 +170,10 @@ jobs:
             exit 1
           elif git merge-base --is-ancestor "$prev" "$SITE_SHA"; then
             echo ":latest is at $prev; this build ($SITE_SHA) contains it." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$REPLACE_REV" && "$REPLACE_REV" == "$prev" ]]; then
+            echo ":latest at $prev is being replaced by $SITE_SHA via manual replace_revision override." | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "::error:::latest is at $prev, which this build ($SITE_SHA) does not contain. Refusing to move :latest back."
+            echo "::error:::latest is at $prev, which this build ($SITE_SHA) does not contain. Refusing to move :latest back. For an intentional history rewrite, run this workflow manually with replace_revision set to the full SHA currently on :latest."
             exit 1
           fi
       - if: ${{ steps.tags.outputs.push == 'true' }}
