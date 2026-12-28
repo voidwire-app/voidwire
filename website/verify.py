@@ -35,7 +35,8 @@ HEADERS = {
 EXT_ALLOW = [re.compile(r"^https://github\.com/voidwire-app/voidwire(/.*)?$"),
              re.compile(r"^https://www\.cloudflare\.com/privacypolicy/$"),
              re.compile(r"^https://microsoftedge\.microsoft\.com/addons/detail/gdcjokipaeghnjfcbnjeofbealnkdgbh$"),
-             re.compile(r"^https://addons\.mozilla\.org/addon/voidwire/$")]
+             re.compile(r"^https://addons\.mozilla\.org/addon/voidwire/$"),
+             re.compile(r"^https://chromewebstore\.google\.com/detail/voidwire/ipbhiemjghkbmdgpfceiolcglclbgcne$")]
 
 fails, checks = [], 0
 
